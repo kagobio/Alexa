@@ -113,7 +113,8 @@
 const NETS = {
   "3V3":   {kind:"power", name:"3,3 V",         t:["esp.3V3","hx.VCC","disp.VCC","enc.+"]},
   "GND":   {kind:"gnd",   name:"GND",           t:["esp.GND","hx.GND","disp.GND","enc.GND","btn.2","buz.-","div.GND","chg.OUT-"]},
-  "5V":    {kind:"power", name:"5 V (VIN)",     t:["esp.VIN","chg.OUT+"]},
+  "5V":    {kind:"power", name:"5 V con interruptor (VIN)", t:["esp.VIN","sw.2"]},
+  "5VB":   {kind:"power", name:"5 V del módulo", t:["chg.OUT+","sw.1"]},
   "USB5":  {kind:"power", name:"USB-C 5 V",     t:["usb.5V","esp.USB"]},
   "LIPO+": {kind:"power", name:"Batería +",     t:["lipo.+","chg.B+","div.IN"]},
   "LIPO-": {kind:"gnd",   name:"Batería −",     t:["lipo.-","chg.B-"]},
@@ -146,12 +147,12 @@ const PARTS = [
   {id:"disp", name:"Pantalla", nets:["3V3","GND","SCLK","MOSI","CS","DC","RST","BLK"], need:["disp.VCC","disp.GND","disp.SCLK","disp.MOSI","disp.CS","disp.DC","disp.RST","disp.BLK"]},
   {id:"enc",  name:"Encoder (pomo)", nets:["3V3","GND","ENC_A","ENC_B","ENC_SW"], need:["enc.+","enc.GND","enc.CLK","enc.DT","enc.SW"]},
   {id:"btn",  name:"Botón azul", nets:["GND","BTN"], need:["btn.1","btn.2"]},
-  {id:"bat",  name:"Batería y medida de nivel", opt:"bat", nets:["LIPO+","LIPO-","GND","5V","ADC"], need:["lipo.+","lipo.-","chg.B+","chg.B-","chg.OUT+","chg.OUT-","div.IN","div.GND","div.MID"]},
+  {id:"bat",  name:"Batería y medida de nivel", opt:"bat", nets:["LIPO+","LIPO-","GND","5VB","5V","ADC"], need:["sw.1","sw.2","lipo.+","lipo.-","chg.B+","chg.B-","chg.OUT+","chg.OUT-","div.IN","div.GND","div.MID"]},
   {id:"buz",  name:"Zumbador", opt:"buz", nets:["GND","BUZ"], need:["buz.+","buz.-"]},
 ];
 
 // ======================= LAYOUT =======================
-const WIRE_COL = {"3V3":"#d62d2d","GND":"#1a1a1a","5V":"#e8590c","USB5":"#e64980","LIPO+":"#c92a2a","LIPO-":"#343a40","DT":"#2f9e44","SCK":"#e8b100","RATE":"#868e96",
+const WIRE_COL = {"3V3":"#d62d2d","GND":"#1a1a1a","5V":"#e8590c","5VB":"#e8590c","USB5":"#e64980","LIPO+":"#c92a2a","LIPO-":"#343a40","DT":"#2f9e44","SCK":"#e8b100","RATE":"#868e96",
   "E+":"#d62d2d","E-":"#1a1a1a","A-":"#adb5bd","A+":"#2f9e44","SCLK":"#8e44ad","MOSI":"#8e44ad","CS":"#8e44ad","DC":"#8e44ad","RST":"#8e44ad","BLK":"#e67e22",
   "ENC_A":"#12a79d","ENC_B":"#12a79d","ENC_SW":"#12a79d","BTN":"#1c7ed6","ADC":"#12a79d","BUZ":"#e64980"};
 const comps = {};
@@ -166,14 +167,15 @@ espT.push(["USB","B",170,"USB-C"]);
 C("esp","ESP32-WROOM-32D (DevKit)",530,40,340,760,"#16161c",espT,17);
 C("hx","HX711",60,60,250,280,"#1b7f3a",[["VCC","R",50],["GND","R",90],["DT","R",130],["SCK","R",170],["RATE","R",210],["E+","B",40],["E-","B",95],["A-","B",150],["A+","B",205]],15);
 C("cell","Celda de carga 5 kg",60,470,250,120,"#aab2bb",[["E+","T",40],["E-","T",95],["A-","T",150],["A+","T",205]],14);
-C("disp",'Pantalla DFRobot 1.47"',1090,60,250,440,"#0f0f13",[["VCC","L",100],["GND","L",140],["SCLK","L",180],["MOSI","L",220],["CS","L",260],["DC","L",300],["RST","L",340],["BLK","L",380]],15);
+C("disp",'Pantalla 1,9" (170×320)',1090,60,250,440,"#0f0f13",[["VCC","L",100],["GND","L",140],["SCLK","L",180],["MOSI","L",220],["CS","L",260],["DC","L",300],["RST","L",340],["BLK","L",380]],15);
 C("enc","Encoder KY-040",1090,540,250,230,"#243a73",[["CLK","L",55],["DT","L",95],["SW","L",135],["+","L",175],["GND","L",215]],15);
 C("btn","Botón MX (azul)",1090,820,250,110,"#e9ecef",[["1","L",40],["2","L",80]],15);
 C("buz","Zumbador pasivo",60,640,250,110,"#222",[["+","R",40],["-","R",80]],15);
 C("lipo","LiPo 1S 3,7 V",60,850,215,110,"#6f93cc",[["+","R",40],["-","R",75]],14);
 C("chg","Carga + elevador 5 V",305,820,250,160,"#1f5fbf",[["B+","L",70],["B-","L",110],["OUT+","R",70],["OUT-","R",110]],15);
 C("div","Divisor 100k / 100k (+100 nF)",305,1030,250,90,"#c9a66b",[["IN","L",40],["MID","R",30],["GND","R",62]],15);
-C("usb","Fuente USB-C 5 V",615,1010,170,90,"#f1f3f5",[["5V","T",85]],14);
+C("sw","Interruptor",690,970,150,110,"#1b1b1d",[["1","L",40],["2","L",78]],15);
+C("usb","Fuente USB-C 5 V",900,1010,170,90,"#f1f3f5",[["5V","T",85]],14);
 
 const term = {};   // id -> {x,y,comp,label}
 for (const c of Object.values(comps)) for (const [label,side,pos,disp] of c.terms) {
@@ -187,7 +189,7 @@ for (const c of Object.values(comps)) for (const [label,side,pos,disp] of c.term
 const ESP_LABEL = {"esp.3V3":"ESP32 3V3","esp.GND":"ESP32 GND","esp.VIN":"ESP32 VIN/5V","esp.USB":"ESP32 USB-C"};
 function niceName(id) {
   if (ESP_LABEL[id]) return ESP_LABEL[id];
-  const [c,l] = id.split("."); const comp = comps[c]; const short = {esp:"ESP32",hx:"HX711",cell:"Celda",disp:"Pantalla",enc:"Encoder",btn:"Botón",buz:"Zumbador",lipo:"LiPo",chg:"Módulo de carga",div:"Divisor",usb:"USB-C"}[c]||c;
+  const [c,l] = id.split("."); const comp = comps[c]; const short = {esp:"ESP32",hx:"HX711",cell:"Celda",disp:"Pantalla",enc:"Encoder",btn:"Botón",buz:"Zumbador",lipo:"LiPo",chg:"Módulo de carga",sw:"Interruptor",div:"Divisor",usb:"USB-C"}[c]||c;
   return short + " " + l.replace("GPIO","GPIO");
 }
 // terminal -> red esperada
@@ -230,7 +232,8 @@ function analyze() {
     const has = k => nets.includes(k), kinds = nets.map(n => NETS[n]?.kind || "x");
     const powers = nets.filter(n => NETS[n]?.kind==="power"), gnds = nets.filter(n => NETS[n]?.kind==="gnd"), sigs = nets.filter(n => NETS[n]?.kind==="sig");
     const lab = ids.map(niceName).join(" ↔ ");
-    if (powers.length && gnds.length) dangers.push(`CORTOCIRCUITO: ${powers.map(n=>NETS[n].name).join(" / ")} unido a ${gnds.map(n=>NETS[n].name).join(" / ")} (${lab}).`);
+    if (nets.every(n => n==="5V"||n==="5VB")) conflicts.push(`Los 5 V llegan al ESP32 sin pasar por el interruptor: funciona, pero no podrás apagarla (${lab}).`);
+    else if (powers.length && gnds.length) dangers.push(`CORTOCIRCUITO: ${powers.map(n=>NETS[n].name).join(" / ")} unido a ${gnds.map(n=>NETS[n].name).join(" / ")} (${lab}).`);
     else if (powers.length && sigs.length) dangers.push(`Tensión (${powers.map(n=>NETS[n].name).join(" / ")}) en un pin de señal (${sigs.map(n=>NETS[n].name).join(", ")}): puede dañar el ESP32 o la placa conectada (${lab}).`);
     else if (powers.length > 1) {
       if (has("3V3")) dangers.push(`${powers.filter(n=>n!=="3V3").map(n=>NETS[n].name).join(" / ")} unido a la línea de 3,3 V: puede dañar el ESP32, la pantalla y el HX711 (${lab}).`);
@@ -261,17 +264,17 @@ function partStatus(p, A) {
 }
 function powerStatus(A) {
   const usb = A.comp("usb.5V") === A.comp("esp.USB") && wires.length > 0;
-  const bat = OPT.bat && A.comp("chg.OUT+") === A.comp("esp.VIN") && A.comp("chg.OUT-") === A.comp("esp.GND") && A.comp("lipo.+") === A.comp("chg.B+") && A.comp("lipo.-") === A.comp("chg.B-");
-  if (usb && bat) return {s:"warn", t:"USB y batería a la vez: comparten VIN. No probado: desconecta una fuente al programar.", usb, bat};
+  const bat = OPT.bat && A.comp("chg.OUT+") === A.comp("sw.1") && A.comp("sw.2") === A.comp("esp.VIN") && A.comp("chg.OUT-") === A.comp("esp.GND") && A.comp("lipo.+") === A.comp("chg.B+") && A.comp("lipo.-") === A.comp("chg.B-");
+  if (usb && bat) return {s:"warn", t:"USB y batería a la vez: comparten VIN. No probado: apaga el interruptor al programar.", usb, bat};
   if (usb) return {s:"ok", t:"por el USB-C", usb, bat};
-  if (bat) return {s:"ok", t:"por la batería (módulo → VIN)", usb, bat};
+  if (bat) return {s:"ok", t:"por la batería (módulo → interruptor → VIN)", usb, bat};
   return {s:"none", t:"sin alimentación: conecta el USB-C o la batería", usb, bat};
 }
 
 const $ = id => document.getElementById(id);
 // ======================= PLANO NUMERADO =======================
 const PHASES = [
-  {t:"A · Alimentación y masas", nets:["USB5","3V3","GND","5V"]},
+  {t:"A · Alimentación y masas", nets:["USB5","3V3","GND","5VB","5V"]},
   {t:"B · HX711 y celda de carga", nets:["DT","SCK","RATE","E+","E-","A-","A+"]},
   {t:"C · Pantalla", nets:["SCLK","MOSI","CS","DC","RST","BLK"]},
   {t:"D · Encoder y botón", nets:["ENC_A","ENC_B","ENC_SW","BTN"]},
@@ -283,7 +286,7 @@ const NOTES = {
   "USB5":"Cable USB-C del ordenador o del cargador de 5 V. Sirve para alimentar y programar.",
   "3V3":"Un solo pin de 3,3 V del ESP32 reparte a 3 placas: usa una regleta o suelda en estrella.",
   "GND":"Masa común. El ESP32 tiene varios pines GND: reparte los cables entre ellos.",
-  "5V":"Solo con batería: salida de 5 V del módulo al pin VIN. No lo conectes junto al USB del PC sin diodo.",
+  "5VB":"Solo con batería: salida de 5 V del módulo al interruptor general.","5V":"Del interruptor general al pin VIN. Déjalo apagado cuando conectes el ESP32 al USB del PC.",
   "DT":"Datos del HX711.","SCK":"Reloj del HX711.","RATE":"Opcional (80 lecturas/s): antes hay que cortar la pista RATE→GND del módulo.",
   "E+":"Excitación de la celda. Los colores varían: confírmalos con el polímetro.","E-":"Excitación de la celda.","A-":"Señal de la celda.","A+":"Señal de la celda.",
   "SCLK":"Reloj SPI.","MOSI":"Datos SPI.","CS":"Selección de chip.","DC":"Datos/comando.","RST":"Reinicio de la pantalla.","BLK":"Luz de la pantalla (PWM).",
@@ -399,7 +402,7 @@ const ART = {
     // imagen apagada: una pista de la pantalla real
     Tx(g,c.x+(c.w+34)/2,c.y+c.h/2,"1.47\" IPS",15,"#3d4a63",{"font-weight":"500",transform:`rotate(-90 ${c.x+(c.w+34)/2} ${c.y+c.h/2})`});
     R(g,c.x+c.w-18,c.y+c.h/2-20,10,40,"#d9c28a",{rx:2});                                                // cinta flexible
-    Tx(g,c.x+c.w-90,c.y+c.h-8,"DFR0995 · ST7789",9,"#667");
+    Tx(g,c.x+c.w-90,c.y+c.h-8,"170×320 · ST7789V2",9,"#667");
   },
   enc(c,g) {
     R(g,c.x,c.y,c.w,c.h,"url(#gPcbN)",{rx:12,stroke:"#101a3a","stroke-width":2,filter:"url(#fShadow)"});
@@ -443,6 +446,11 @@ const ART = {
     for (let i=0;i<3;i++) smd(g,c.x+190,c.y+90+i*14,12,7);
     Tx(g,c.x+c.w/2,c.y+c.h-8,"carga TP4056 + elevador 5 V",10,"#cfe0ff");
   },
+  sw(c,g) {
+    R(g,c.x+52,c.y+12,c.w-58,c.h-24,"#1b1b1d",{rx:8,stroke:"#000","stroke-width":2,filter:"url(#fShadow)"}); R(g,c.x+62,c.y+24,c.w-78,c.h-48,"#34343a",{rx:5});
+    Tx(g,c.x+84,c.y+61,"I",18,"#fff"); Tx(g,c.x+116,c.y+61,"O",18,"#fff");
+    [40,78].forEach(py => el("path",{d:`M${c.x+52},${c.y+py} L${c.x+30},${c.y+py}`,stroke:"#b88a1e","stroke-width":6,"stroke-linecap":"round"},g));
+  },
   div(c,g) {
     R(g,c.x,c.y,c.w,c.h,"url(#gPerf)",{rx:6,stroke:"#8a6d3a","stroke-width":2,filter:"url(#fShadow)"});
     for (let i=0;i<10;i++) for (let j=0;j<4;j++) Ci(g,c.x+22+i*23.5,c.y+16+j*20,2.3,"#8a6d3a");
@@ -460,7 +468,7 @@ function render() {
   svg.innerHTML = ""; defs();
   const A = analyze();
   for (const c of Object.values(comps)) {
-    const off = (c.id==="lipo"||c.id==="chg"||c.id==="div") && !OPT.bat || (c.id==="buz" && !OPT.buz);
+    const off = (c.id==="lipo"||c.id==="chg"||c.id==="sw"||c.id==="div") && !OPT.bat || (c.id==="buz" && !OPT.buz);
     const g = el("g",{opacity:off?.38:1}); ART[c.id](c,g);
     el("text",{x:c.x+c.w/2,y:c.id==="usb"?c.y+c.h+22:c.y-(c.id==="chg"?16:10),"text-anchor":"middle","font-size":17,"font-weight":"700",fill:off?"#aaa":"#2a2a2a"},null,c.title + (off?" (opcional)":""));
   }
@@ -484,7 +492,7 @@ function render() {
   if (sel && hint) { const nid = expectedNet[idOf(sel)]; if (nid) for (const t of NETS[nid].t) valid.add(t); }
   for (const k of keys) {
     const t = term[k]; const c = comps[t.comp];
-    const off = (c.id==="lipo"||c.id==="chg"||c.id==="div") && !OPT.bat || (c.id==="buz" && !OPT.buz);
+    const off = (c.id==="lipo"||c.id==="chg"||c.id==="sw"||c.id==="div") && !OPT.bat || (c.id==="buz" && !OPT.buz);
     const g = el("g",{class:"term",opacity:off?.5:1});
     const used = wires.some(w => w.a===k || w.b===k), isSel = sel===k, isValid = valid.has(t.id) && t.id !== idOf(sel||"");
     el("circle",{cx:t.x,cy:t.y,r:14,fill:"transparent"},g);
@@ -494,7 +502,7 @@ function render() {
     if (isValid) el("circle",{cx:t.x,cy:t.y,r:14,fill:"none",stroke:"#1f9d55","stroke-width":3.5},g);
     // etiqueta hacia dentro de la placa
     const inwards = {L:[15,4,"start"],R:[-15,4,"end"],T:[0,26,"middle"],B:[0,-14,"middle"]}[t.side];
-    const darkBoard = ["esp","disp","enc","hx","chg","buz","lipo"].includes(t.comp);
+    const darkBoard = ["esp","disp","enc","hx","chg","buz","lipo","sw"].includes(t.comp);
     el("text",{x:t.x+inwards[0],y:t.y+inwards[1],"text-anchor":inwards[2],"font-size":t.comp==="esp"?12.5:13,"font-weight":"600",fill:darkBoard?"#fff":"#222",stroke:darkBoard?"rgba(0,0,0,.45)":"rgba(255,255,255,.7)","stroke-width":2.2,"paint-order":"stroke"},g,t.label);
     g.addEventListener("click", () => { if (sel===null) sel = k; else if (sel===k) sel = null; else { const a = sel; sel = null; userWire(a,k); } update(); });
   }
@@ -562,8 +570,8 @@ function autoWire() {
   if (!OPT.rate) skip.add("RATE");
   for (const [nid,n] of Object.entries(NETS)) {
     if (skip.has(nid)) continue;
-    if (nid==="5V" && !OPT.bat) continue;
-    let ts = n.t.filter(t => !(["lipo","chg","div"].includes(t.split(".")[0]) && !OPT.bat) && !(t.startsWith("buz.") && !OPT.buz));
+    if (["5V","5VB"].includes(nid) && !OPT.bat) continue;
+    let ts = n.t.filter(t => !(["lipo","chg","sw","div"].includes(t.split(".")[0]) && !OPT.bat) && !(t.startsWith("buz.") && !OPT.buz));
     const ref = ts[0]; for (const t of ts.slice(1)) connect(ref, t);
   }
   update();
@@ -582,11 +590,11 @@ function errExample() {
 }
 function checklist() {
   const out = ["LISTA DE CONEXIONES (firmware CoffeeScale)"]; const skip = new Set();
-  if (!OPT.bat) ["LIPO+","LIPO-","ADC","5V"].forEach(n => skip.add(n)); if (!OPT.buz) skip.add("BUZ"); if (!OPT.rate) skip.add("RATE");
+  if (!OPT.bat) ["LIPO+","LIPO-","ADC","5V","5VB"].forEach(n => skip.add(n)); if (!OPT.buz) skip.add("BUZ"); if (!OPT.rate) skip.add("RATE");
   const colName = {"#d62d2d":"rojo","#1a1a1a":"negro","#e8590c":"naranja","#e64980":"rosa","#c92a2a":"rojo","#343a40":"negro","#2f9e44":"verde","#e8b100":"amarillo","#868e96":"gris","#adb5bd":"blanco","#8e44ad":"morado","#e67e22":"naranja","#12a79d":"turquesa","#1c7ed6":"azul"};
   for (const [nid,n] of Object.entries(NETS)) {
     if (skip.has(nid)) continue;
-    const ts = n.t.filter(t => !(["lipo","chg","div"].includes(t.split(".")[0]) && !OPT.bat) && !(t.startsWith("buz.") && !OPT.buz));
+    const ts = n.t.filter(t => !(["lipo","chg","sw","div"].includes(t.split(".")[0]) && !OPT.bat) && !(t.startsWith("buz.") && !OPT.buz));
     if (ts.length < 2) continue;
     out.push(`- ${n.name} (hilo ${colName[WIRE_COL[nid]]||""}): ${ts.map(niceName).join("  ↔  ")}`);
   }
@@ -607,8 +615,8 @@ function toast(msg, kind) { const t = $("toast"); t.textContent = msg; t.classNa
 function activeNets() { // redes necesarias según opciones
   const out = {};
   for (const [nid,n] of Object.entries(NETS)) {
-    if (["LIPO+","LIPO-","ADC","5V"].includes(nid) && !OPT.bat) continue; if (nid==="BUZ" && !OPT.buz) continue; if (nid==="RATE" && !OPT.rate) continue;
-    const ts = n.t.filter(t => !(["lipo","chg","div"].includes(t.split(".")[0]) && !OPT.bat) && !(t.startsWith("buz.") && !OPT.buz));
+    if (["LIPO+","LIPO-","ADC","5V","5VB"].includes(nid) && !OPT.bat) continue; if (nid==="BUZ" && !OPT.buz) continue; if (nid==="RATE" && !OPT.rate) continue;
+    const ts = n.t.filter(t => !(["lipo","chg","sw","div"].includes(t.split(".")[0]) && !OPT.bat) && !(t.startsWith("buz.") && !OPT.buz));
     if (ts.length >= 2) out[nid] = ts;
   }
   return out;

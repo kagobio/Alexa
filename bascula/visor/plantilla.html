@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Báscula de café v4</title><meta name="claude:search" content="Visor 3D interactivo de una báscula de café impresa en 3D. Se gira el modelo, se separan las piezas, se mira por dentro y se toca cada pieza para saber qué es.">
+<style>
+:root { --fondo:#cfc6b7; --tinta:#26211c; --suave:#574e44; --linea:#b9ae9d; --rojo:#c5281f; }
+* { box-sizing:border-box; } body { margin:0; background:var(--fondo); color:var(--tinta); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { display:grid; grid-template-columns:minmax(0,1fr) 300px; height:100dvh; }
+#vista { position:relative; min-height:0; touch-action:none; } #vista canvas { display:block; position:absolute; inset:0; outline-offset:-3px; }
+header { position:absolute; z-index:2; left:24px; top:18px; pointer-events:none; } h1 { font-size:24px; margin:0; letter-spacing:-.01em; } header p { margin:2px 0 0; color:var(--suave); }
+.mandos { position:absolute; z-index:2; left:24px; right:24px; bottom:18px; display:flex; gap:10px 18px; align-items:center; flex-wrap:wrap; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; } button:focus-visible, input:focus-visible { outline:3px solid var(--rojo); outline-offset:2px; }
+.mandos button { min-height:44px; padding:0 14px; border:1px solid var(--linea); background:#f6f3ed; border-radius:10px; } .mandos button[aria-pressed=true] { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+.vistas { display:flex; } .vistas button { border-radius:0; margin-left:-1px; } .vistas button:first-child { border-radius:10px 0 0 10px; margin:0; } .vistas button:last-child { border-radius:0 10px 10px 0; }
+label { display:flex; align-items:center; gap:10px; min-height:44px; flex:1 1 200px; max-width:340px; } input[type=range] { flex:1; min-width:0; accent-color:var(--rojo); }
+aside { border-left:1px solid var(--linea); overflow:auto; padding:18px 18px 28px; background:#f1ede5; } aside h2 { font-size:14px; color:var(--suave); font-weight:600; margin:16px 0 4px; }
+#ficha { min-height:138px; border-bottom:1px solid var(--linea); padding-bottom:12px; } #ficha b { font-size:18px; } #ficha p { margin:4px 0 0; color:#4a433b; font-size:15px; }
+#lista button { display:flex; gap:10px; align-items:center; width:100%; text-align:left; padding:7px 8px; border-radius:8px; min-height:38px; } #lista button[aria-pressed=true] { background:#ddd5c7; font-weight:600; } #lista i { width:14px; height:14px; border-radius:4px; border:1px solid #0003; flex:none; }
+@media (hover:hover) { #lista button:hover { background:#e5dfd3; } }
+@media (max-width:800px) { main { display:block; height:auto; } #vista { height:72dvh; } header { left:16px; top:12px; } .mandos { left:12px; right:12px; bottom:10px; } .mandos button { padding:0 11px; } aside { border-left:0; border-top:1px solid var(--linea); } }
+</style></head><body><main>
+<section id="vista"><header><h1>Báscula de café v4</h1><p>152 × 188 mm, consola a 22°</p></header>
+<div class="mandos"><label>Separar <input type="range" id="sep" min="0" max="100" value="0" aria-label="Separar las piezas"></label><button id="bInt" aria-pressed="false">Ver por dentro</button>
+<div class="vistas"><button data-v="frente">Frente</button><button data-v="lado">Lado</button><button data-v="atras">Detrás</button><button data-v="arriba">Arriba</button></div></div></section>
+<aside><div id="ficha" aria-live="polite"></div><div id="lista"></div></aside></main>
+<script>/*DATOS*/</script><script>/*VISOR*/</script></body></html>

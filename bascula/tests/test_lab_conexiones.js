@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   for (const k of ['hx','rate','disp','enc','btn','bat']) chk(statuses[k]==='ok',`autoWire: ${k} debería estar ok (${statuses[k]})`);
   chk(statuses.buz==='na','zumbador desactivado = na'); chk(s.dangers.length===0 && s.conflicts.length===0,'autoWire sin peligros ni conflictos');
   chk(['ok','warn'].includes(statuses.power),'alimentación ok');
-  await p.screenshot({path:'lab_ok.png'});
+  await p.screenshot({path:(process.env.SHOTS||require('os').tmpdir())+'/lab_ok.png'});
   // 3) quitar un cable concreto: DT
   await p.evaluate(()=>{ lab.clearAll(); lab.autoWire(); });
   const r=await p.evaluate(()=>{ // elimina el cable DT
@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   chk(s.parts.disp.s==='part' && /CS/.test((s.parts.disp.miss||[]).join()),'pantalla: falta CS');
   chk(s.parts.btn.s==='part','botón: falta GND');
   chk(s.parts.hx.s!=='ok','HX711 no ok con errores');
-  await p.screenshot({path:'lab_err.png'});
+  await p.screenshot({path:(process.env.SHOTS||require('os').tmpdir())+'/lab_err.png'});
   // 5) cortocircuito 3V3-GND
   await p.evaluate(()=>{ lab.clearAll(); lab.connect('esp.3V3','esp.GND'); lab.update(); }); s=await st();
   chk(s.dangers.some(d=>/CORTOCIRCUITO/.test(d)),'cortocircuito 3V3-GND');
@@ -37,6 +37,8 @@ const { chromium } = require('playwright'); const fs=require('fs');
   chk(s.dangers.some(d=>/pin de señal/.test(d)),'3,3 V en pin de señal');
   await p.evaluate(()=>{ lab.clearAll(); lab.connect('lipo.-','esp.GND'); lab.update(); }); s=await st();
   chk(s.dangers.length===0&&s.conflicts.length===0,'masa de batería con GND: sin falsa alarma');
+  await p.evaluate(()=>{ lab.clearAll(); lab.connect('chg.OUT+','esp.VIN'); lab.update(); }); s=await st();
+  chk(s.dangers.length===0&&s.conflicts.some(c=>/interruptor/.test(c)),'5 V sin interruptor = aviso, no peligro');
   await p.evaluate(()=>{ lab.clearAll(); lab.connect('esp.GPIO14','esp.GPIO12'); lab.update(); }); s=await st();
   chk(s.conflicts.length===1,'pines sin uso unidos entre sí = aviso');
   // 6) sin batería: ok sin esos cables; con zumbador

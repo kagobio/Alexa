@@ -136,3 +136,9 @@ La pantalla visible mide 34 × 19 mm (0,11 mm por píxel): un texto de 12 px mid
 - `firmware/tools/vista_pantalla.py` dibuja la pantalla con las **fuentes reales** y las mismas coordenadas para detectar solapes sin la placa
   (`img/pantalla_firmware_simulada.png`). No es TFT_eSPI: si cambias `drawMain()`, cambia también el script. Con él se vio y corrigió que el nombre del modo se pisaba con el reloj.
 - El banco de pruebas pasa a **48 comprobaciones, 0 fallos** (también comprueba que al preparar no aparecen el nombre del modo, el caudal ni la ventana de tiempo).
+
+## Cambios para la báscula v4
+- `build_opt.h`: `TFT_WIDTH=170` para la pantalla de 1,9" (ST7789V2). Con la DFRobot de 1,47" pon `172`. Las 2 filas que sobran del dibujo de 172 px quedan fuera de la pantalla, sin contenido en ellas.
+- Reposo profundo tras 10 min sin uso con batería (`SLEEP_AFTER_MS`); despierta al girar el pomo (GPIO33).
+- La salida de 5 V del módulo pasa por el interruptor general antes de VIN.
+- 51 comprobaciones en `test_host`. Sin probar en la placa.

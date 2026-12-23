@@ -32,6 +32,7 @@ esp_err_t esp_http_client_perform(esp_http_client_handle_t){ return ESP_OK; } in
 esp_err_t esp_crt_bundle_attach(void*){ return 0; } uint32_t esp_random(){ return 0x1234ABCDu; }
 float g_raw = 0;
 
+int g_sleeps = 0, g_wakePin = -1, g_wakeLevel = -1;
 #include "CoffeeScale_sketch.inc"
 
 // ---------------- banco de pruebas ----------------
@@ -183,6 +184,15 @@ int main() {
   CHECK(batPct == 100 || batPct >= 98, "bateria llena (%d %%)", batPct);
   g_bat_mv = 0; step(8000);
   CHECK(!batPresent, "al desconectar la bateria el icono desaparece");
+
+  // --- 8. Reposo profundo
+  printf("8) Reposo\n");
+  g_weight = 0; step(700000);
+  CHECK(g_sleeps == 0, "sin bateria no se duerme (USB)");
+  g_bat_mv = 1950; g_weight = 5; step(8000); g_sleeps = 0; step(500000);
+  CHECK(g_sleeps == 0, "con bateria aguanta mas de 8 min");
+  step(130000);
+  CHECK(g_sleeps > 0 && g_wakePin == ENC_A && g_wakeLevel == !digitalRead(ENC_A), "a los 10 min se duerme y despierta con el pomo");
 
   printf("\n%d comprobaciones, %d fallos, %d fotogramas dibujados\n", checks, fails, g_frames);
   return fails ? 1 : 0;

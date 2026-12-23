@@ -10,11 +10,47 @@ de Aaron Broom (hardware, guía de montaje) y [todayicreated/water-tracker](http
 | `img/` (comparación de pantallas, pantalla del firmware, conjunto, vista superior, controles, anatomía, interior con cables, esquema de conexiones, despiezado y piezas), `stl/` | Vista del conjunto v3 y las 8 piezas exportadas a STL (base, carcasa, plataforma, tapa, nervios, panel, pomo, botón). |
 | `lab_conexiones.html` | **Laboratorio de conexiones**: cablea las placas con el ratón y comprueba el cableado contra los pines del firmware (cortocircuitos, tensiones peligrosas, cables cruzados o que faltan). Prueba: `tests/test_lab_conexiones.js` (Playwright; compara también los pines con `CoffeeScale.ino` y `build_opt.h`). |
 | `lab_conexiones.html` (modo juego) | Botón **🎮 Modo juego**: niveles A–E, misiones, puntos, cronómetro, fallos, pistas, modo difícil y 1–3 estrellas. Test: `tests/test_lab_juego.js`. |
-| `plano_cableado.pdf`, `img/plano_cableado.png` | **Plano para cablear**: la placa con los 32 cables numerados y una tabla en orden de montaje (de dónde a dónde, color del hilo, notas) con las comprobaciones antes de dar corriente. Se regenera desde `lab_conexiones.html` (botón "Plano numerado"). |
-| `bascula_v3.scad` | **Actual (v3.1)**: montaje con una celda de barra (extremo fijo a la base, extremo libre a la plataforma). 152 × 188 mm, plataforma útil ~142 × 142 mm, para el Hario V60 Termo 800 ml. |
+| `plano_cableado.pdf`, `img/plano_cableado.png` | **Plano para cablear**: la placa con los 33 cables numerados y una tabla en orden de montaje (de dónde a dónde, color del hilo, notas) con las comprobaciones antes de dar corriente. Se regenera desde `lab_conexiones.html` (botón "Plano numerado"). |
+| `bascula_v4.scad`, `stl/v4/` | **Actual (v4)**: rediseño con consola inclinada. Ver la sección v4. |
+| `modelo_v4.html` | Visor 3D: girar, separar piezas, ver por dentro. Se genera con `visor/construir.py`. |
+| `tests/test_modelo_v4.py` | Piezas estancas, 231 parejas sin choque, tope de sobrecarga y holgura lateral. |
+| `bascula_v3.scad` | Versión anterior: montaje con una celda de barra (extremo fijo a la base, extremo libre a la plataforma). 152 × 188 mm, plataforma útil ~142 × 142 mm, para el Hario V60 Termo 800 ml. |
 | `firmware/CoffeeScale/` | Firmware con temporizador y modos de café. Ver su README. |
 
 > `bascula_v3.scad` **sí compila** (OpenSCAD 2021.01) y pasa comprobaciones de choques entre piezas, pero no se ha impreso ni probado con piezas reales. El firmware **no se ha compilado ni probado**.
+
+## v4: rediseño
+Mismo tamaño (152 × 188 mm) y sitio para el V60 Termo de 800 ml. **Sin imprimir ni probar con piezas reales.** Las secciones v3.x de más abajo describen la versión anterior.
+
+| Antes (v3) | Ahora (v4) |
+| --- | --- |
+| Pantalla plana de 1,47" | Consola a **22°** y pantalla de **1,9"** (170 × 320, ST7789V2, módulo de 51,2 × 27,3 mm). Mismos 320 px de largo: la interfaz no cambia y las cifras crecen un 26 % (reloj ~13 mm). `pantalla_19 = false` vuelve a la de 1,47" (y `TFT_WIDTH=172` en `build_opt.h`). |
+| Rendija de 1,5 mm sobre la electrónica | **Faldón + brocal**: la plataforma cubre un borde de 5 mm; el agua escurre fuera. Ventana cerrada con un cristal de 1 mm pegado. Protege de salpicaduras, no es estanca. |
+| Sin protección de la celda | **Tope**: la plataforma apoya en el brocal tras 0,8 mm. Se ajusta con el grosor de `separador`. |
+| Sin apagado | Hueco para **interruptor** (izquierda) entre la salida de 5 V y VIN, y reposo a los 10 min con batería (se despierta girando el pomo). |
+| 32 cables sueltos entre placas | ESP32 **soldado** en placa perforada de 5 × 7 cm con conectores JST-XH: pantalla (8), encoder (5), botón (2), HX711 (5) y alimentación (5 V, GND, medida de batería). |
+| Pantalla, pomo y botón montados en la carcasa | Todo va en el **panel**, que se cablea fuera y se sujeta por dentro con 4 tornillos M2×5. |
+| 11 nervios diagonales | **3 anillos** de TPU que agarran y sirven para centrar la jarra. |
+| USB detrás | USB del ESP32 a la **derecha**; carga de la batería a la **izquierda**. |
+| Patas lisas | Hueco para tacos de silicona de 12 mm. |
+
+### Impresión
+Cama de 200 × 200 mm o más (no la he partido para camas de 180 mm). PETG; anillos en TPU. Las piezas de `stl/v4/` ya vienen orientadas. Solo la **carcasa** necesita soportes (bajo la cubierta, el marco de la consola y las ventanas laterales). El `cristal` se puede cortar de acrílico de 1 mm.
+Orden: 1) `panel` y `test_ajuste`, y prueba tus piezas en ellos; 2) lo demás.
+
+### Montaje
+1. Panel: cristal pegado, pantalla con su brida (2 × M2×8), encoder con su tuerca, interruptor MX, pomo y botón.
+2. Base: celda con 2 × M5×12 desde abajo; placa con 4 × M2×5; HX711, batería y cargador con bridas.
+3. Interruptor general y panel en la carcasa; enchufa los JST; carcasa a la base con 6 × BT2.6×8.
+4. Separador y plataforma con 2 × M4×16. **Ajusta el tope:** una tarjeta bancaria (0,76 mm) debe pasar justa entre plataforma y brocal. Después, tapa y anillos.
+5. Calibra con peso conocido **en el centro** y compara en las cuatro esquinas.
+
+### Límites conocidos
+- El tope limita el recorrido, no garantiza que la celda sobreviva a cualquier golpe: depende de cuánto flexe tu celda. Comprueba que con 2–3 kg la plataforma aún no toca.
+- Los topes, el interruptor, la batería, el cargador y los agujeros de la placa usan medidas estimadas: están al principio del `.scad`.
+- El hueco del zumbador está preparado, pero el firmware todavía no lo usa.
+- Despertar del reposo reinicia el firmware: la báscula vuelve a la pantalla de inicio. La placa ESP32 sigue gastando algo en reposo; para guardarla, usa el interruptor.
+- Con el USB del ordenador conectado al ESP32, deja el interruptor apagado.
 
 ## Montaje mecánico (de la guía del Water Tracker)
 1. Base: celda de carga atornillada por abajo con 2 × M5×12 sobre un soporte (da holgura al extremo libre).

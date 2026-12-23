@@ -9,6 +9,7 @@
 #error "Falta la configuracion de pantalla: deja build_opt.h junto al sketch y usa el core ESP32 3.x."
 #endif
 #include <Preferences.h>
+#include <esp_sleep.h>
 #include <WiFi.h>
 #include <WiFiManager.h>      // tzapu/WiFiManager: portal para configurar la red
 #include <esp_http_client.h>
@@ -158,6 +159,7 @@ void saveCfg() {
 }
 // Retroiluminacion por PWM (core ESP32 3.x: ledcAttach/ledcWrite). Se atenua tras un rato sin uso y vuelve con cualquier actividad.
 constexpr uint32_t DIM_AFTER_MS = 120000;
+constexpr uint32_t SLEEP_AFTER_MS = 600000;   // con bateria y sin uso: reposo profundo a los 10 min (gira el pomo para despertar)
 constexpr uint8_t BL_FULL = 255, BL_DIM = 40;
 float lastActW = 0;
 void setBacklight(uint8_t duty) { ledcWrite(TFT_BL, duty); }
@@ -743,6 +745,14 @@ void setup() {
   dirty = true;
 }
 
+// Apaga pantalla, HX711 y ESP32. Al girar el pomo la placa arranca de cero (vuelve a la pantalla de inicio).
+void reposo() {
+  setBacklight(0); tft.writecommand(0x10);                        // SLPIN del ST7789
+  scale.power_down();
+  esp_sleep_enable_ext0_wakeup((gpio_num_t)ENC_A, !digitalRead(ENC_A));   // GPIO33 es RTC: despierta con el nivel contrario al de reposo
+  esp_deep_sleep_start();
+}
+
 void loop() {
   uint32_t now = millis();
   if (readScale(now)) updateWeight(now);
@@ -751,6 +761,7 @@ void loop() {
   readBattery(now);
   if (state != READY) lastActivityMs = now;                       // preparando, terminado o en menus: no se atenua
   if (state == READY && !dimmed && now - lastActivityMs > DIM_AFTER_MS) { dimmed = true; setBacklight(BL_DIM); }
+  if (state == READY && dimmed && batPresent && !batCharging && now - lastActivityMs > SLEEP_AFTER_MS) reposo();
   bool animate = state <= DONE;
   uint32_t frameMs = dimmed ? 500 : 33;                           // atenuada: casi sin redibujar
   if ((animate && now - lastDraw >= frameMs) || (dirty && now - lastDraw >= 20) ||
